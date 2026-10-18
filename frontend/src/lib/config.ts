@@ -1,26 +1,52 @@
 /**
  * Dynamic Configuration & Universal Network Endpoint Resolver
- * Automatically resolves the backend and WebSocket URLs whether running on:
- * - localhost / 127.0.0.1
- * - LAN / WiFi IP (e.g., http://192.168.1.15:3000 -> http://192.168.1.15:8000)
+ * Supports:
+ * - Vercel Multi-Service Bindings (BACKEND_URL) at runtime in functions/SSR
+ * - Client-side calls via Vercel service rewrites (/api/...)
+ * - Local development (localhost:3000 -> localhost:8000)
  * - Custom domain or Cloud deployment
  */
 
 export function getBackendUrl(): string {
+  // 1. Server-side runtime (Node.js/Next.js functions) - injected by Vercel service binding
+  if (process.env.BACKEND_URL) {
+    return process.env.BACKEND_URL;
+  }
+  // 2. Client-side in browser
   if (typeof window !== "undefined") {
     if (process.env.NEXT_PUBLIC_BACKEND_URL) {
       return process.env.NEXT_PUBLIC_BACKEND_URL;
     }
-    const { protocol, hostname } = window.location;
-    // Default backend is on port 8000 on the same host
-    return `${protocol}//${hostname}:8000`;
+    const { protocol, host, hostname, port } = window.location;
+    // Standalone local dev where Next.js runs on 3000 and FastAPI on 8000
+    if (port === "3000") {
+      return `${protocol}//${hostname}:8000`;
+    }
+    // Shared domain deployment (e.g. Vercel services or vercel dev proxy)
+    return `${protocol}//${host}`;
   }
+  // 3. Server-side fallback for build/local dev
   return process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 }
 
 export function getApiBaseUrl(): string {
-  if (typeof window !== "undefined" && process.env.NEXT_PUBLIC_API_URL) {
+  // 1. Server-side runtime - Vercel service binding
+  if (process.env.BACKEND_URL) {
+    return `${process.env.BACKEND_URL}/api/v1`;
+  }
+  // 2. Explicit public override if set
+  if (process.env.NEXT_PUBLIC_API_URL) {
     return process.env.NEXT_PUBLIC_API_URL;
+  }
+  // 3. Client-side in browser
+  if (typeof window !== "undefined") {
+    const { port } = window.location;
+    // Standalone local dev where Next.js runs on 3000 and FastAPI on 8000
+    if (port === "3000") {
+      return `${getBackendUrl()}/api/v1`;
+    }
+    // On Vercel / single domain, relative path routes via top-level rewrite /api/(.*)
+    return "/api/v1";
   }
   return `${getBackendUrl()}/api/v1`;
 }
@@ -35,3 +61,4 @@ export function getWebSocketUrl(): string {
   }
   return process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8000/ws";
 }
+

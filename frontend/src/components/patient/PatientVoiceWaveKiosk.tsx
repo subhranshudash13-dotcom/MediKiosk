@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { useKioskStore, PatientQueueItem } from "@/lib/store";
 import { KioskAPI } from "@/lib/api";
+import { getApiBaseUrl } from "@/lib/config";
 import { UniversalAudioRecorder } from "@/lib/audioRecorder";
 
 interface ClinicalExtraction {
@@ -777,7 +778,7 @@ export function PatientVoiceWaveKiosk() {
             </button>
 
             <a
-              href={`http://localhost:8000/api/v1/clinical/report/pdf/${currentSessionId}`}
+              href={`${getApiBaseUrl()}/clinical/report/pdf/${currentSessionId}`}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-[#1B4332] text-white hover:bg-[#081C15] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"

@@ -39,6 +39,7 @@ import { HistoryCompletenessEngine } from "@/components/clinical/HistoryComplete
 import { Nav } from "@/components/brand/Nav";
 import { Footer } from "@/components/brand/Footer";
 import { KioskAPI } from "@/lib/api";
+import { getApiBaseUrl } from "@/lib/config";
 
 export default function DoctorDashboard() {
   const doctorQueue = useKioskStore((state) => state.doctorQueue);
@@ -361,7 +362,7 @@ export default function DoctorDashboard() {
               </div>
               <div className="flex items-center gap-2">
                 <a
-                  href={`http://localhost:8000/api/v1/clinical/report/pdf/${(currentPatient as any).sessionId || currentPatient.id || 'demo'}`}
+                  href={`${getApiBaseUrl()}/clinical/report/pdf/${(currentPatient as any).sessionId || currentPatient.id || 'demo'}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-4 py-2 rounded-full bg-[#1B4332] text-white hover:bg-[#081C15] text-xs font-bold transition-all flex items-center gap-1.5 shadow-subtle cursor-pointer"
