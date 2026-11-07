@@ -46,10 +46,13 @@ async def verify_google_id_token(credential: str) -> Optional[Dict[str, Any]]:
                     accepted_audiences.add(cid.replace("-", ""))
 
         request = requests.Request()
+        # Verify the token against all accepted client IDs (audiences)
+        # Google's verification function accepts a single client ID or a list of acceptable audiences.
+        # We provide the full set of accepted client IDs gathered above to ensure proper validation.
         payload = id_token.verify_oauth2_token(
             credential,
             request,
-            audience=None,
+            audience=list(accepted_audiences) if accepted_audiences else None,
         )
 
         token_aud = payload.get("aud")
