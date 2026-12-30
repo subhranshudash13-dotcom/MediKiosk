@@ -49,3 +49,6 @@ Thumbs.db
 backend/uploads/
 scratch/
 temp/
+
+# Netlify build output
+frontend/.netlify/
