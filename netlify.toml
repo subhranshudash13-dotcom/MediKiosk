@@ -1,0 +1,12 @@
+# The website is the Next.js app in frontend/. Without this, Netlify publishes
+# the repository root, which has no index page, and every URL returns a 404.
+[build]
+  base = "frontend"
+  # Install first: not every deploy path installs dependencies in frontend/.
+  # Dev dependencies are included because the build needs TypeScript and Tailwind.
+  command = "npm ci --include=dev && npm run build"
+  publish = ".next"
+
+# Serves the Next.js output. Netlify installs this automatically, unpinned.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
